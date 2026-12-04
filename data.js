@@ -9,7 +9,7 @@ const siteData = {
     heroSubtitle: "",
     about:
       "I'm an Electrical Engineering undergraduate student at the University of California, San Diego with a focus on machine learning and controls. I build interactive systems that turn ideas into experiences!\n ✨ I'm currently looking for a Summer 2027 Internship or Full-Time Position! ✨",
-    emailHref: "mailto:kcalimbahin@ucsd.edu",
+    emailHref: "mailto:kaitlin.calimbahin@gmail.com",
     linkedinHref: "https://www.linkedin.com/in/kaitlin-calimbahin",
   
     highlights: {
