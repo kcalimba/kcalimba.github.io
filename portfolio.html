@@ -158,9 +158,11 @@
     const EXPERIENCE_ITEMS = [
       { id:"tri-intern",
         title:"Toyota Research Institute – Robotics Intern",
-        subtitle:"Project: Small-Scale Robot Replica for UX Research",
+        subtitle:"Project: Robotics User Experience Tool",
         details:"I designed and built a small-scale replica of a larger robot to serve as a UX research tool for factory research studies. I 3D modeled its mechanical systems, including a pitch/yaw servo head, linear-actuated arms, a remote-controlled mobile base, and custom housing matching the full-scale robot. I also designed a custom PCB from schematic to layout, sourced and soldered the components, validated the board, and programmed a state-based control system where each state triggers its own combination of lights, sound, and motion.",
-        poster:"/media/experience/TODO-toyota.webp"   // TODO: replace with your photo path
+        poster:"/media/experience/TODO-toyota.webp",   // TODO: replace with your photo path
+        video:"/media/experience/tri-robot-clip.mp4?v=2",  // plays on hover
+        demoId:"tri-robot"                             // "Watch Demo Video" -> demo.html?id=tri-robot
       },
       { id:"wdi-intern",
         title:"Walt Disney Imagineering – Show Control Hardware Intern",
@@ -173,7 +175,7 @@
         subtitle:"Project: The N2D Haptic Glove",
         details:"The N2D Haptic Glove is a multi-finger glove capable of rendering 2D directional forces, allowing users to feel axial and transverse probing during teleoperation and virtual reality. Compact linkages, gimbal motors with encoders, and a Teensy 4.1 enable high-frequency control and realistic, precise feedback for contact-rich interaction.",
         poster:"/media/projects/haptic-glove2.webp",
-        video:"/media/projects/haptic-glove1.mp4",
+        video:"/media/projects/haptic-glove-portfolio.mp4",   // same footage as the old home-page card
         /* NEW: paper + demo id */
         paper:"/papers/Haptic_Glove_Paper.pdf",
         demoId:"haptic-glove"
@@ -215,7 +217,7 @@
       "robotics-lead": {
         ratio:"8 / 6",
         poster:{ x:"70%", y:"50%", zoom:1.00 },
-        video: { x:"50%", y:"50%", zoom:1.18 }
+        video: { x:"50%", y:"45%", zoom:1.00 }
       },
       "tri-intern": { ratio:"21 / 11", percent:100,
         poster:{ x:"50%", y:"50%", zoom:1.00 }
@@ -306,6 +308,13 @@
             <a style="margin-left:8px" href="${paperHref}" target="_blank" rel="noopener">
               View Publication (Submitted IEEE, International Conference on Robotics and Automation 2026) ↗
             </a>
+          </div>`;
+      }
+
+      if (item.id === "tri-intern" && item.demoId) {
+        actionsHTML = `
+          <div class="row" style="margin-top:10px">
+            <a class="btn" href="demo.html?id=${encodeURIComponent(item.demoId)}">Watch Demo Video</a>
           </div>`;
       }
 

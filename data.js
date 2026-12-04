@@ -8,12 +8,12 @@ const siteData = {
     heroTitle: "Hi, I'm <span class='hero-name'>Kaitlin!</span> I build delightful hardware & robotic systems.",
     heroSubtitle: "",
     about:
-      "I'm an Electrical Engineering undergraduate student at the University of California, San Diego with a focus on machine learning and controls. I build interactive systems that turn ideas into experiences!\n ✨ I'm currently interning as a Robotics Intern for Toyota Research Institute ✨",
+      "I'm an Electrical Engineering undergraduate student at the University of California, San Diego with a focus on machine learning and controls. I build interactive systems that turn ideas into experiences!\n ✨ I'm currently looking for Summer 2027 internship or full-time positions! ✨",
     emailHref: "mailto:kcalimbahin@ucsd.edu",
     linkedinHref: "https://www.linkedin.com/in/kaitlin-calimbahin",
   
     highlights: {
-      projects: ["haptic-glove", "kitty-robot", "ironman", "pinball"],
+      projects: ["tri-robot", "kitty-robot", "ironman", "pinball"],
       experience: ["tri-intern", "wdi-intern", "robotics-lead", "ng-intern"],
       extracurriculars: ["ieee", "tea"]
     },
@@ -21,8 +21,19 @@ const siteData = {
     // Tag projects with category: "personal" or "academic"
     projects: [
       {
+        id: "tri-robot",
+        title: "Robotics User Experience Tool",
+        homeTitle: "Robotics User<br>Experience Tool",          // home page card title (line break at <br>)
+        homeDesc: "Designed and built a small-scale robot at Toyota Research Institute for factory UX research studies, with a custom PCB, 3D-modeled mechanics, and state-based control of its lights, sound, and motion.",
+        desc: "A small-scale replica of a larger robot, designed and built from scratch at Toyota Research Institute as a UX research tool for factory research studies. It features custom 3D-modeled mechanics, including a pitch/yaw servo head, linear-actuated arms, a remote-controlled mobile base, and custom housing that matches the full-scale robot's functionality and appearance. A custom PCB, designed from schematic to layout, powers a state-based control system in which each state triggers its own combination of lights, sound, and motion.",
+        img: "/media/projects/tri-robot.webp",
+        poster: "/media/projects/tri-robot-demo-poster.webp",   // cover image for the full demo video
+        link: "portfolio.html#tri-intern"        // home card opens the Toyota section of the portfolio
+      },
+      {
         id: "pinball",
         title: "Star Wars: Pinball Machine",
+        homeTitle: "Star Wars:<br>Pinball Machine",          // home page card title (line break at <br>)
         homeDesc: "Built a fully functional Star Wars–themed pinball machine whose state machine–based control system coordinates scoring, lights, sounds, and themed mechanisms like AT-AT pop bumpers and a spinning R2-D2.",
         desc: "A custom, fully functional Star Wars–themed pinball machine with a laser-cut playfield and 3D-printed mechanisms. An Arduino Mega drives lights, sounds, and features like a hyperspace auto-launcher, AT-AT pop bumpers, a motorized spinning R2-D2, and glowing Death Star.",
         img:  "img/pinball.png",
@@ -41,6 +52,7 @@ const siteData = {
       {
         id: "kitty-robot",
         title: "Face Recognition Study Robot",
+        homeTitle: "Face Recognition<br>Study Robot",          // home page card title (line break at <br>)
         homeDesc: "Developed a robotic cat that uses machine learning and computer vision to tell when students are on their phones, responding with expressive emotions and tail movements to encourage students to stay focus and reduce distractions.",
         desc: "A cat study-buddy robot that uses an ESP32 Camera module to implement a supervised machine learning algorithm and computer vision to detect people versus phones while reacting in real time. Expressive OLED eyes and a servo-driven tail reflect emotions, with motion sensors for “petting” interactions.",
         img: "img/kitty.jpg",
@@ -50,6 +62,7 @@ const siteData = {
       {
         id: "ironman",
         title: "Motorized Iron Man Helmet",
+        homeTitle: "Motorized<br>Iron Man Helmet",          // home page card title (line break at <br>)
         homeDesc: "Engineered a wearable Iron Man helmet featuring an analog control system that opens and closes the helmet's faceplate while LED eyes respond accordingly to the faceplate's position.",
         desc: "A wearable 3D-printed Iron Man helmet with a motorized faceplate and LED eyes, driven entirely by an analog circuit featuring a relay, switches, and servos. Power and control were tuned for smooth faceplate motion and maximum safe LED brightness.",
         img: "img/spider.jpg",
@@ -71,7 +84,7 @@ const siteData = {
       {
         id: "tri-intern",
         title: "Toyota Research Institute – Robotics Intern",
-        details: "Designed and built a small-scale replica of a larger robot as a UX research tool for factory studies, from its mechanical systems in Onshape and a custom KiCad PCB to a state-based control system driving its lights, sound, and motion.",
+        details: "Designed and built a small-scale replica of a larger robot as a UX research tool for factory studies, with a custom PCB, 3D-modeled mechanical systems, and a state-based control system driving its lights, sound, and motion.",
         img: "/media/experience/TODO-toyota.webp"   // TODO: replace with your photo path
       },
       {

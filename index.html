@@ -168,6 +168,7 @@
 
     /* ================= Media sources (projects) ================= */
     const MEDIA = {
+      "tri-robot":    { poster: "/media/projects/tri-robot.webp",       video: "/media/projects/tri-robot-vertical.mp4?v=4" },
       "haptic-glove": { poster: "/media/projects/haptic-glove1.webp", video: "/media/projects/haptic-glove.mp4" },
       "kitty-robot":  { poster: "/media/projects/kitty-robot.webp",  video: "/media/projects/kitty-robot.mp4" },
       "ironman":      { poster: "/media/projects/ironman.webp",      video: "/media/projects/ironman.mp4" },
@@ -176,6 +177,10 @@
 
     /* ========= Per-card tuning (projects) ========= */
     const MEDIA_TUNING = {
+      "tri-robot":    { ratio:"3 / 4",
+        poster:{ x:"50%", y:"50%", zoom:1.00 },
+        video: { x:"50%", y:"50%", zoom:1.00 }
+      },
       "haptic-glove": {
         ratio:"16 / 16",
         poster:{ x:"50%", y:"50%", zoom:1.00 },
@@ -189,9 +194,9 @@
         poster:{ x:"50%", y:"30%", zoom:1.00 },
         video: { x:"50%", y:"60%", zoom:1.15 }
       },
-      "pinball":      { ratio:"15 / 16",
-        poster:{ x:"50%", y:"20%", zoom:1.00 },
-        video: { x:"50%", y:"20%", zoom:1.00 }
+      "pinball":      { ratio:"3 / 4",
+        poster:{ x:"50%", y:"50%", zoom:1.00 },
+        video: { x:"50%", y:"50%", zoom:1.00 }
       }
     };
 
@@ -240,7 +245,7 @@
     function makePreviewCard(item, descKey="desc"){
       const a = document.createElement("a");
       a.className = "preview-card";
-      a.href = `portfolio.html#${item.id}`;
+      a.href = item.link || `portfolio.html#${item.id}`;
 
       const cfg = MEDIA[item.id];
       let mediaHTML;
@@ -258,7 +263,7 @@
 
       a.innerHTML = `
         ${mediaHTML}
-        <h3>${item.title}</h3>
+        <h3>${item.homeTitle || item.title}</h3>
         <p class="muted">${item[descKey] || ""}</p>
       `;
 
