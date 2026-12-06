@@ -348,13 +348,31 @@
           <img class="poster" loading="lazy" decoding="async" src="${cfg ? cfg.poster : item.img}" alt="${item.title}">
         </div>`;
 
+      // Research card: add a link to the publication (opens the paper viewer in a new tab).
+      // The whole card is already a link, so this is a link-styled span (links can't be nested).
+      const paperHref = item.paper
+        ? `/paper.html?src=${encodeURIComponent(item.paper)}&back=home` +
+          `&title=${encodeURIComponent("Kaitlin Calimbahin – Publication (Submitted IEEE, ICRA 2026)")}`
+        : "";
+      const paperHTML = item.paper
+        ? `<span class="card-link" role="link" tabindex="0" data-href="${paperHref}">View Publication (Submitted IEEE, ICRA 2026) ↗</span>`
+        : "";
+
       a.innerHTML = `
         ${mediaHTML}
         <div class="preview-text">
           <h3>${item.title}</h3>
           <p class="muted">${item.details || ""}</p>
+          ${paperHTML}
         </div>
       `;
+
+      const pl = a.querySelector(".card-link");
+      if (pl){
+        const open = e => { e.preventDefault(); e.stopPropagation(); window.open(pl.dataset.href, "_blank", "noopener"); };
+        pl.addEventListener("click", open);
+        pl.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") open(e); });
+      }
 
       applyTuning(a.querySelector('.thumb'), EXP_TUNING[item.id]);
       return a;

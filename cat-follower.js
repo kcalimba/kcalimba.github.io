@@ -4,6 +4,8 @@
    follows the mouse around the page. Click it for a happy emote!
    Click the podium in the bottom-left corner to send the cat home (it sits
    there quietly); click the podium again to let it follow the mouse.
+   On the home page the cat starts perched at the end of the big heading,
+   hopping in place, and only starts following the mouse once it's clicked.
 
    Add to any page with:  <script src="/cat-follower.js" defer></script>
    ========================================================================= */
@@ -42,6 +44,20 @@
     #cat-follower .cat-eye{ transform-box:fill-box; transform-origin:50% 50%; transition:transform .09s ease }
     #cat-follower.cat-blink .cat-eye{ transform:scaleY(.12) }
     #cat-follower .cat-happy-eyes{ opacity:0 }
+
+    /* Perched on the home-page heading: little idle hops */
+    #cat-follower.cat-perched .cat-body{ animation:cat-idle-hop 1.8s ease-in-out infinite }
+    #cat-follower.cat-tucked{ opacity:0 !important; pointer-events:none }
+    @keyframes cat-idle-hop{
+      0%,55%,100%{ transform:translateY(0) scale(1,1) }
+      62%{ transform:translateY(0) scale(1.06,.93) }
+      74%{ transform:translateY(-9px) scale(.97,1.04) }
+      86%{ transform:translateY(0) scale(1.04,.96) }
+    }
+
+    /* Hovering over the cat: happy eyes (click for hearts + it starts following) */
+    #cat-follower:hover .cat-normal-eyes{ opacity:0 }
+    #cat-follower:hover .cat-happy-eyes{ opacity:1 }
 
     /* Happy emote */
     #cat-follower.cat-happy .cat-normal-eyes{ opacity:0 }
@@ -152,14 +168,42 @@
   let x = mouseX, y = mouseY;
   let hovered = false, started = false, happy = false;
 
-  // Remember whether the cat is home across pages (if the browser allows storage)
+  // Home page: start perched at the end of the big heading until clicked
+  const perchEl = isTouch ? null : document.getElementById("hero-title");
+  let perched = false;
+  function perchSpot(){
+    // find the last visible character of the heading
+    const walker = document.createTreeWalker(perchEl, NodeFilter.SHOW_TEXT);
+    let lastNode = null;
+    while (walker.nextNode()) if (walker.currentNode.nodeValue.trim()) lastNode = walker.currentNode;
+    if (!lastNode) return null;
+    const text = lastNode.nodeValue.replace(/\s+$/, "");
+    const range = document.createRange();
+    range.setStart(lastNode, Math.max(text.length - 1, 0));
+    range.setEnd(lastNode, text.length);
+    const r = range.getBoundingClientRect();
+    const h = cat.offsetHeight || SIZE;
+    const fs = parseFloat(getComputedStyle(perchEl).fontSize) || 40;
+    return [r.right + 14, r.bottom - fs * 0.2 - h + 4];   // sit on the text's baseline
+  }
+
+  /* Where the cat is, remembered while the visitor clicks between pages:
+       "perch"  – sitting on the home-page heading (hasn't been clicked yet)
+       "follow" – following the mouse
+       "podium" – put away on its podium
+     It lives in sessionStorage, so it resets on a new visit (new tab/window):
+     the cat then starts back on its perch. */
+  function loadState(){ try { return sessionStorage.getItem("catState"); } catch (e) { return null; } }
+  function saveState(v){ try { sessionStorage.setItem("catState", v); } catch (e) {} }
+  const savedState = loadState();
+
   let docked = false;
-  try { docked = localStorage.getItem("catDocked") === "1"; } catch (e) {}
   if (isTouch) docked = true;              // always home on phones/tablets
 
   function setDocked(v){
     docked = isTouch ? true : v;
-    if (!isTouch) { try { localStorage.setItem("catDocked", v ? "1" : "0"); } catch (e) {} }
+    if (docked) setPerched(false);
+    if (!isTouch) saveState(v ? "podium" : "follow");
     podium.setAttribute("aria-label", v ? "Let the cat follow your mouse" : "Send the cat to its podium");
     podium.title = v ? "Let the cat out" : "Send the cat home";
     cat.title = v ? "Click me to come back!" : "Click me!";
@@ -175,9 +219,41 @@
   }
 
   podium.addEventListener("click", () => { if (isTouch) beHappy(); else setDocked(!docked); });
-  setDocked(docked);
-  if (docked){ [x, y] = dockSpot(); }
-  else { started = false; cat.classList.remove("cat-visible"); }
+  function setLabels(){
+    podium.setAttribute("aria-label", docked ? "Let the cat follow your mouse" : "Send the cat to its podium");
+    podium.title = docked ? "Let the cat out" : "Send the cat home";
+    cat.title = docked ? "Click me to come back!" : "Click me!";
+  }
+  function setPerched(v){
+    perched = v;
+    cat.classList.toggle("cat-perched", v);
+    if (!v) cat.classList.remove("cat-tucked");
+  }
+
+  // Decide where the cat starts on this page
+  let startAs;
+  if (isTouch) startAs = "podium";
+  else if (!savedState || savedState === "perch") startAs = perchEl ? "perch" : (savedState ? "podium" : "follow");
+  else startAs = savedState;               // "follow" or "podium", remembered from the last page
+
+  if (startAs === "perch"){
+    // New visit to the home page (or the cat hasn't been clicked yet): sit on the heading
+    docked = false; setLabels();
+    setPerched(true); saveState("perch");
+    const spot = perchSpot();
+    if (spot) [x, y] = spot;
+    started = true; cat.classList.add("cat-visible");
+  }
+  else if (startAs === "podium"){
+    docked = true; setLabels();
+    [x, y] = dockSpot();
+    started = true; cat.classList.add("cat-visible");
+  }
+  else {
+    // following: appear by the cursor as soon as the mouse moves
+    docked = false; setLabels();
+    started = false; cat.classList.remove("cat-visible");
+  }
 
   window.addEventListener("mousemove", e => {
     mouseX = e.clientX; mouseY = e.clientY;
@@ -201,26 +277,40 @@
 
   function tick(t){
     let tx, ty;
-    if (docked) [tx, ty] = dockSpot();
+    if (perched){
+      const spot = perchSpot();
+      cat.classList.toggle("cat-tucked", !spot);
+      if (spot){
+        [x, y] = spot;                                   // stick to the heading while scrolling
+        // hide while the heading is scrolled off screen / under the sticky header
+        const header = document.querySelector("header");
+        const hb = header ? header.getBoundingClientRect().bottom : 0;
+        const hh = cat.offsetHeight || SIZE;
+        cat.classList.toggle("cat-tucked", y < hb - hh * 0.3 || y > window.innerHeight);
+      }
+      tx = x; ty = y;
+    }
+    else if (docked) [tx, ty] = dockSpot();
     else { tx = mouseX + OFFSET_X; ty = mouseY + OFFSET_Y; }
-    if (!hovered || docked){
+    if (!perched && (!hovered || docked)){
       x += (tx - x) * FOLLOW;
       y += (ty - y) * FOLLOW;
     }
     // keep fully on screen
     const h = cat.offsetHeight || SIZE;
-    const cx = Math.min(Math.max(x, 4), window.innerWidth - SIZE - 4);
-    const cy = docked ? y : Math.min(Math.max(y, 4), window.innerHeight - h - 4);
+    const cx = perched ? x : Math.min(Math.max(x, 4), window.innerWidth - SIZE - 4);
+    const cy = (docked || perched) ? y : Math.min(Math.max(y, 4), window.innerHeight - h - 4);
 
     // waddle while walking
     const speed = Math.hypot(tx - x, ty - y);
-    const walking = (docked || !hovered) && !happy && !reduceMotion && speed > 6;
+    const walking = !perched && (docked || !hovered) && !happy && !reduceMotion && speed > 6;
     const wobble = walking ? Math.sin(t / 70) * 6 : 0;
     cat.style.transform = `translate(${cx}px, ${cy}px) rotate(${wobble}deg)`;
 
     // face the direction of the mouse
     const midX = cx + SIZE / 2;
-    if (mouseX < midX - 30) cat.classList.add("cat-left");
+    if (perched) cat.classList.remove("cat-left");          // perched: always faces right
+    else if (mouseX < midX - 30) cat.classList.add("cat-left");
     else if (mouseX > midX + 30) cat.classList.remove("cat-left");
 
     // eyes look toward the cursor
@@ -274,6 +364,7 @@
   function onCatClick(){
     beHappy();
     if (docked && !isTouch) setDocked(false);   // on the podium? hop off and follow the mouse again
+    if (perched){ setPerched(false); saveState("follow"); }   // on the heading? start following the mouse
   }
   cat.addEventListener("click", e => { e.stopPropagation(); onCatClick(); });
   cat.tabIndex = 0;

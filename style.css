@@ -183,6 +183,9 @@
   }
   .preview-stack .preview-card .thumb{margin-bottom:0}
   .preview-stack .preview-card h3{margin-top:0}
+  /* "View Publication" link inside a home-page card */
+  .preview-card .card-link{display:inline-block; margin-top:2px; color:var(--accent); font-weight:600; cursor:pointer}
+  .preview-card .card-link:hover{text-decoration:underline}
   /* alternate: every other card puts the text first and the photo second */
   .preview-stack .preview-card:nth-child(even){grid-template-columns:minmax(0, 1fr) minmax(0, 420px)}
   .preview-stack .preview-card:nth-child(even) .thumb{order:2}
