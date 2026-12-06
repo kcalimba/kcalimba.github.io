@@ -304,7 +304,7 @@
         const demoHref  = `demo.html?id=${encodeURIComponent(item.demoId || "haptic-glove")}`;
         actionsHTML = `
           <div class="row" style="margin-top:10px">
-            <a class="btn" href="${demoHref}">Watch Demo Video</a>
+            <a class="btn" href="${demoHref}">Watch Demo Video ↗</a>
             <a style="margin-left:8px" href="${paperHref}" target="_blank" rel="noopener">
               View Publication (Submitted IEEE, International Conference on Robotics and Automation 2026) ↗
             </a>
@@ -314,7 +314,7 @@
       if (item.id === "tri-intern" && item.demoId) {
         actionsHTML = `
           <div class="row" style="margin-top:10px">
-            <a class="btn" href="demo.html?id=${encodeURIComponent(item.demoId)}">Watch Demo Video</a>
+            <a class="btn" href="demo.html?id=${encodeURIComponent(item.demoId)}">Watch Demo Video ↗</a>
           </div>`;
       }
 
@@ -390,6 +390,20 @@
 
     const expWrap=document.getElementById("experience-list");
     EXPERIENCE_ITEMS.forEach(e => expWrap.appendChild(makeExperienceRow(e)));
+
+    /* ---------- Whole card opens its demo ----------
+       Clicking anywhere on a card that has a demo button follows that button.
+       The cursor stays normal on the card; only the button and links show the hand. */
+    document.querySelectorAll(".project-row").forEach(row => {
+      const btn = row.querySelector("a.btn");
+      if (!btn) return;                                   // cards without a demo stay as they are
+      row.addEventListener("click", e => {
+        if (e.target.closest("a")) return;                // real links/buttons handle themselves
+        if (String(window.getSelection())) return;        // let people select text without leaving
+        if (e.metaKey || e.ctrlKey) window.open(btn.href, "_blank");   // Cmd/Ctrl-click → new tab
+        else btn.click();
+      });
+    });
 
     /* ---------- Theme toggle ---------- */
     const ICON_SUN = `
